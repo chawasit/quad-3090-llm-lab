@@ -1,0 +1,116 @@
+[
+  {
+    "name": "muse-vllm-t4-b8192",
+    "replicas": [
+      {
+        "pool": 2001231,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t4-b8192-prio",
+    "replicas": [
+      {
+        "pool": 2001231,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t4-b1024-prio",
+    "replicas": [
+      {
+        "pool": 2431933,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t2-b1024-prio",
+    "replicas": [
+      {
+        "pool": 1767257,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      },
+      {
+        "pool": 1763347,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t4-b1024-prio-d8",
+    "replicas": [
+      {
+        "pool": 2024182,
+        "counters": {
+          "num_preemptions_total": 0,
+          "spec_decode_num_draft_tokens_total": 18072,
+          "spec_decode_num_accepted_tokens_total": 9231
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t4-b4096-prio",
+    "replicas": [
+      {
+        "pool": 2245999,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t2-b4096-prio",
+    "replicas": [
+      {
+        "pool": 1590153,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      },
+      {
+        "pool": 1590153,
+        "counters": {
+          "num_preemptions_total": 0
+        },
+        "marlin": true
+      }
+    ]
+  },
+  {
+    "name": "muse-vllm-t4-b1024-prio-d4",
+    "replicas": [
+      {
+        "pool": 2103785,
+        "counters": {
+          "num_preemptions_total": 0,
+          "spec_decode_num_draft_tokens_total": 12276,
+          "spec_decode_num_accepted_tokens_total": 8618
+        },
+        "marlin": true
+      }
+    ]
+  }
+]

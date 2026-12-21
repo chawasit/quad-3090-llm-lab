@@ -1,0 +1,53 @@
+# Quad 3090 LLM lab
+
+Which local model finishes agent work, and which server keeps chat responsive while other users send long prompts? This archive records December 2026 experiments on four 24 GiB RTX 3090s, with separate workstation and hosted controls.
+
+**The fastest configuration depends on the work.** On the same four cards, Muse NVFP4 with eight draft tokens gave the fastest visible reply among the eight Muse vLLM layouts. Four draft tokens won the eight-caller output test. Two independent copies processed the most cold input. Those are synthetic results. The quality experiments used **different Muse weights**.
+
+## Experiments
+
+| Question | Evidence |
+|---|---|
+| Should we trade GPU capacity for a second model, more RAM or a larger quant? | [Candidate screen, three versus four cards, image controls](reports/screening.md) |
+| How did hosted and local models answer the same questions? | [340-item panel and reasoning effort](reports/public-benchmarks.md) |
+| Did a model retrieve facts and combine memories safely? | [Retrieval, extraction and consolidation](reports/memory.md) |
+| Which engine supports real concurrency, long sessions and prompt reuse? | [Serving history, disaggregation, P2P and host KV](reports/serving-history.md) |
+| Which model completed work under a fixed budget? | [206 tasks × 11 configurations × 3 repetitions](reports/quality.md) · [6,798 scores](data/primary.csv) |
+| Which Muse layout worked best on vLLM? | [Eight layouts](reports/muse-vllm.md) · [144 trials](data/muse-vllm.jsonl) · [counters](data/muse-counters.json) |
+
+The 340-question panel and the 206-task experiment are different samples. Do not add their scores. The three repository tasks are a subset of unLAP MaxxBench. The 20 factual questions do **not** produce an Artificial Analysis Intelligence Index score.
+
+## Reproduce the calculations
+
+Use Python 3.11 or newer from the repository root. No model, API key or third-party package is needed for these checks.
+
+```sh
+python tools/verify.py
+python tools/bench.py --selftest
+python tools/report.py data/muse-vllm.jsonl
+```
+
+The verifier checks each primary trial key, missing attempts, score limits and the repository submission rule. It prints total credit by panel. It also checks the serving groups and recomputes aggregate wall-clock output rates. The self-test uses a synthetic HTTP server on loopback. It checks the client, not a model.
+
+## Run the serving probe
+
+Start an OpenAI-compatible server on loopback first. Use a dedicated test server: eight simultaneous cold prompts can delay other callers. This example assumes the server exposes the alias `muse-vllm` on TCP port 8000 and supports priority scheduling.
+
+```sh
+python tools/bench.py --engine vllm --model muse-vllm --arm my-run --ports 8000 --priority --reps 3 --depth 8192 --timeout 360 > run.jsonl
+python tools/report.py run.jsonl
+```
+
+Omit `--priority` for a FIFO server. The alias `nemochonk-nano` selects the Mistral tokenizer request format. For separate replicas, pass comma-separated local ports. If a trusted local server needs authentication, use `--auth` with `BENCH_KEY` in the environment. Do not commit credentials, payloads or unfiltered errors.
+
+## Data dictionary
+
+- `model` and `effort` identify a serving configuration. Identical effort names do not imply identical compute. `task` is a stable, one-based ordinal within a panel, not an upstream dataset ID. `rep` is the attempt number.
+- `coding`, `upstream`, `ops` and `thai` cover custom code, upstream code, tool workflows and strict Thai JSON. `arc`, `mmlu` and `aa` cover ARC, MMLU-Pro and an Omniscience sample. The `maxx` ordinals are 1: cattrs, 2: TOML Kit, 3: Vulture.
+- `stop` records the observed end condition. `submitted` means a one-shot response stopped normally or an agent explicitly finished. `credit` is out of `possible`. Extraction scores four planted values per document. Consolidation scores eight decisions per batch. Other tasks are binary.
+- A patch can pass after interruption. `patch_pass` records that independent verifier result. Repository credit requires both a submission and a passing patch. `tokens` and `calls` are reported output tokens and agent calls. Missing fields are not zero.
+- Throughput JSONL contains numeric stream timings, prompt and completion counts, and configuration labels. `e2e_tps` includes the prompt phase. `decode_sum_tps` sums individual rates, not aggregate wall throughput. `cold_est_tps` is a first-token estimate. See the [client contract](tools/bench.py) for definitions.
+
+## Scope and reuse
+
+The archive contains measurements, protocols and the original synthetic serving client. It does not redistribute model weights, benchmark questions, private fixtures, model responses, hidden tests or operational scripts. The numeric ledgers let readers reproduce totals, not independently regrade withheld answers. Follow each upstream project's terms to obtain its data and models. Results apply to the tested settings and workloads, not every model release or GPU topology.

@@ -13,6 +13,8 @@ Which local model finishes agent work, and which server keeps chat responsive wh
 | Did a model retrieve facts and combine memories safely? | [Retrieval, extraction and consolidation](reports/memory.md) |
 | Which engine supports real concurrency, long sessions and prompt reuse? | [Serving history, disaggregation, P2P and host KV](reports/serving-history.md) |
 | Which model completed work under a fixed budget? | [206 tasks × 11 configurations × 3 repetitions](reports/quality.md) · [6,798 scores](data/primary.csv) |
+| What changed without per-task limits? | [Natural completion and unfinished patches](reports/completion.md) · [1,010 starts](data/natural.csv) |
+| Which answers were unstable? | [Targeted repeats](reports/repeats.md) · [Attempts 4 and 5](data/followups.csv) · [Per-task stability](data/stability.csv) |
 | Which Muse layout worked best on vLLM? | [Eight layouts](reports/muse-vllm.md) · [144 trials](data/muse-vllm.jsonl) · [counters](data/muse-counters.json) |
 | Which model wins on identical cards? | [24 configurations, 432 trials](reports/same-machine.md) · [288 additional trials](data/matched.jsonl) |
 
@@ -28,7 +30,7 @@ python tools/bench.py --selftest
 python tools/report.py data/muse-vllm.jsonl data/matched.jsonl
 ```
 
-The verifier checks each primary trial key, missing attempts, score limits and the repository submission rule. It prints total credit by panel. It also checks the serving groups and recomputes aggregate wall-clock output rates. The self-test uses a synthetic HTTP server on loopback. It checks the client, not a model.
+The verifier checks each primary trial key, score limits and the repository submission rule. It checks repeat pairs and separates lease interruptions from scored responses. It prints primary credit by panel and recomputes aggregate wall-clock output rates. The self-test uses a synthetic HTTP server on loopback. It checks the client, not a model.
 
 The reporter flags the decode prompts because the servers counted different numbers of input tokens: 154 for Flash-Next, 157 for Nano and 294 for Muse. Each stream still generated 256 tokens. See the generation-only table for rates that exclude the initial prompt processing.
 

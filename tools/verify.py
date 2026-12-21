@@ -1,4 +1,4 @@
-"""Recompute the capped scorecard and validate all archived throughput trials."""
+"""Check the primary, repeat, natural-completion and serving ledgers."""
 import csv
 import itertools
 import json
@@ -43,6 +43,45 @@ def quality():
             print(m, e, *(totals[m, e, k] for k in PANELS))
 
 
+def supplemental():
+    for name, counts in [('natural', {'muse': 982, 'nano': 28}),
+                         ('followups', {'flash': 600, 'muse': 536, 'nano': 330})]:
+        seen = set()
+        unscored = Counter()
+        with (DATA / f'{name}.csv').open(encoding='utf-8', newline='') as f:
+            for r in csv.DictReader(f):
+                m, e, k = r['model'], r['effort'], r['panel']
+                task, rep = int(r['task']), int(r['rep'])
+                key = (m, e, k, task, rep)
+                limit = PANELS.get(k, 348 if k == 'image' and name == 'natural' else 0)
+                if (key in seen or m not in counts or e not in EFFORTS[m].split()
+                        or not 1 <= task <= limit
+                        or rep not in ((1, 2, 3) if name == 'natural' else (4, 5))):
+                    raise ValueError(f'{name}: duplicate or unknown trial {key}')
+                seen.add(key)
+                submitted = r['stop'] in ('stop', 'finish')
+                if r['submitted'] != str(int(submitted)):
+                    raise ValueError(f'{name}: inconsistent submission {key}')
+                if r['stop'] == 'rental_end':
+                    if name != 'natural' or r['credit'] != '':
+                        raise ValueError(f'{name}: scored interruption {key}')
+                    unscored[m] += 1
+                    continue
+                score = int(r['credit'])
+                possible = {'extract': 4, 'consolidate': 8}.get(k, 1)
+                if int(r['possible']) != possible or not 0 <= score <= possible:
+                    raise ValueError(f'{name}: invalid credit {key}')
+                if k == 'maxx' and score != int(r['stop'] == 'finish' and r['patch_pass'] == '1'):
+                    raise ValueError(f'{name}: invalid repository score {key}')
+        if Counter(key[0] for key in seen) != counts:
+            raise ValueError(f'{name}: missing or extra trials')
+        if name == 'natural' and unscored != {'muse': 24, 'nano': 12}:
+            raise ValueError('Incorrect number of unscored interruptions')
+        if name == 'followups' and any((*key[:-1], 9 - key[-1]) not in seen for key in seen):
+            raise ValueError('Missing paired repetition')
+        print(name, len(seen), 'trials;', sum(unscored.values()), 'unscored')
+
+
 def serving():
     files = sorted(DATA.glob('*.jsonl'))
     records = load_records(files)
@@ -77,4 +116,5 @@ def serving():
 
 if __name__ == '__main__':
     quality()
+    supplemental()
     serving()

@@ -49,6 +49,12 @@ def serving():
     arms = {arm['name'] for arm in json.loads((DATA / 'muse-counters.json').read_text())}
     if len(arms) != 8:
         raise ValueError('Expected eight Muse vLLM configurations')
+    arms.update("""
+        flash-live-shape muse-none1 muse-tensor4 muse-tensor2 muse-layer4 muse-layer2
+        muse-layer2-b512 muse-layer2-b2048 muse-layer4-b1024-draft muse-layer2-b1024-draft
+        nano-t2p2-b1024-m3-prio nano-t4p1-b1024-m0-prio nano-t4p1-b1024-m3-prio
+        nano-t4p1-b2048-m3-prio nano-t4p1-b4096-m3-prio nano-t4p1-b4096-m3
+    """.split())
     shapes = ('decode1', 'decode4', 'decode8', 'cold1', 'cold8', 'mix')
     expected = set(itertools.product(arms, shapes, (1, 2, 3)))
     actual = {(r['arm'], r['shape'], r['rep']) for r in records}

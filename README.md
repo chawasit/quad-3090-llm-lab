@@ -2,7 +2,7 @@
 
 Which local model finishes agent work, and which server keeps chat responsive while other users send long prompts? This archive records December 2026 experiments on four 24 GiB RTX 3090s, with separate workstation and hosted controls.
 
-**The fastest configuration depends on the work.** On the same four cards, Muse NVFP4 with eight draft tokens gave the fastest visible reply among the eight Muse vLLM layouts. Four draft tokens won the eight-caller output test. Two independent copies processed the most cold input. Those are synthetic results. The quality experiments used **different Muse weights**.
+**Muse NVFP4 led on output speed. Nano led on cold input.** On the same four cards, Muse with eight draft tokens gave the fastest visible reply. Four draft tokens won the eight-caller output test. Two copies processed the most cold input among the Muse vLLM layouts. These are synthetic results. The quality experiments used **different Muse weights**.
 
 ## Experiments
 
@@ -14,6 +14,7 @@ Which local model finishes agent work, and which server keeps chat responsive wh
 | Which engine supports real concurrency, long sessions and prompt reuse? | [Serving history, disaggregation, P2P and host KV](reports/serving-history.md) |
 | Which model completed work under a fixed budget? | [206 tasks × 11 configurations × 3 repetitions](reports/quality.md) · [6,798 scores](data/primary.csv) |
 | Which Muse layout worked best on vLLM? | [Eight layouts](reports/muse-vllm.md) · [144 trials](data/muse-vllm.jsonl) · [counters](data/muse-counters.json) |
+| Which model wins on identical cards? | [24 configurations, 432 trials](reports/same-machine.md) · [288 additional trials](data/matched.jsonl) |
 
 The 340-question panel and the 206-task experiment are different samples. Do not add their scores. The three repository tasks are a subset of unLAP MaxxBench. The 20 factual questions do **not** produce an Artificial Analysis Intelligence Index score.
 
@@ -24,10 +25,12 @@ Use Python 3.11 or newer from the repository root. No model, API key or third-pa
 ```sh
 python tools/verify.py
 python tools/bench.py --selftest
-python tools/report.py data/muse-vllm.jsonl
+python tools/report.py data/muse-vllm.jsonl data/matched.jsonl
 ```
 
 The verifier checks each primary trial key, missing attempts, score limits and the repository submission rule. It prints total credit by panel. It also checks the serving groups and recomputes aggregate wall-clock output rates. The self-test uses a synthetic HTTP server on loopback. It checks the client, not a model.
+
+The reporter flags the decode prompts because the servers counted different numbers of input tokens: 154 for Flash-Next, 157 for Nano and 294 for Muse. Each stream still generated 256 tokens. See the generation-only table for rates that exclude the initial prompt processing.
 
 ## Run the serving probe
 

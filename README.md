@@ -2,7 +2,7 @@
 
 Which local model finishes agent work, and which server keeps chat responsive while other users send long prompts? This archive records December 2026 experiments on four 24 GiB RTX 3090s, with separate workstation and hosted controls.
 
-**Muse NVFP4 led on output speed. Nano led on cold input.** On the same four cards, Muse with eight draft tokens gave the fastest visible reply. Four draft tokens won the eight-caller output test. Two copies processed the most cold input among the Muse vLLM layouts. These are synthetic results. The quality experiments used **different Muse weights**.
+**Muse NVFP4 led on output speed. Nano led on cold input.** On the same four cards, Muse with eight draft tokens gave the fastest visible reply. Four draft tokens won the eight-caller output test. Two copies processed the most cold input among the Muse vLLM layouts. These are synthetic speed tests. The original quality study used Q4_K_M. The [NVFP4 follow-up](reports/nvfp4.md) tests the four-draft configuration.
 
 ## Experiments
 
@@ -13,6 +13,7 @@ Which local model finishes agent work, and which server keeps chat responsive wh
 | Did a model retrieve facts and combine memories safely? | [Retrieval, extraction and consolidation](reports/memory.md) |
 | Which engine supports real concurrency, long sessions and prompt reuse? | [Serving history, disaggregation, P2P and host KV](reports/serving-history.md) |
 | Which model completed work under a fixed budget? | [206 tasks × 11 configurations × 3 repetitions](reports/quality.md) · [6,798 scores](data/primary.csv) |
+| Did the fast Muse configuration preserve quality? | [NVFP4 vs Q4_K_M, tool parsing and memory](reports/nvfp4.md) |
 | What changed without per-task limits? | [Natural completion and unfinished patches](reports/completion.md) · [1,010 starts](data/natural.csv) |
 | Which answers were unstable? | [Targeted repeats](reports/repeats.md) · [Attempts 4 and 5](data/followups.csv) · [Per-task stability](data/stability.csv) |
 | Which Muse layout worked best on vLLM? | [Eight layouts](reports/muse-vllm.md) · [144 trials](data/muse-vllm.jsonl) · [counters](data/muse-counters.json) |

@@ -83,7 +83,7 @@ def supplemental():
 
 
 def serving():
-    files = sorted(DATA.glob('*.jsonl'))
+    files = [DATA / 'matched.jsonl', DATA / 'muse-vllm.jsonl']
     records = load_records(files)
     arms = {arm['name'] for arm in json.loads((DATA / 'muse-counters.json').read_text())}
     if len(arms) != 8:

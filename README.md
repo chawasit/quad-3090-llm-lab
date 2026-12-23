@@ -15,6 +15,7 @@ Which local model finishes agent work, and which server keeps chat responsive wh
 | Which model completed work under a fixed budget? | [206 tasks × 11 configurations × 3 repetitions](reports/quality.md) · [6,798 scores](data/primary.csv) |
 | Did the fast Muse configuration preserve quality? | [NVFP4 vs Q4_K_M, tool parsing and memory](reports/nvfp4.md) |
 | Which precision should we test next for shared agents? | [INT4, INT8, BF16 and NVFP4: quality, speed, capacity and the server-side parser fix](reports/precision.md) |
+| Does low effort fix unfinished answers, and which precision survives long context? | [NVFP4, INT8 and INT4 at low effort, plus kernel error](reports/low-effort.md) · [228 requests](data/low-effort.csv) |
 | What changed without per-task limits? | [Natural completion and unfinished patches](reports/completion.md) · [1,010 starts](data/natural.csv) |
 | Which answers were unstable? | [Targeted repeats](reports/repeats.md) · [Attempts 4 and 5](data/followups.csv) · [Per-task stability](data/stability.csv) |
 | Which Muse layout worked best on vLLM? | [Eight layouts](reports/muse-vllm.md) · [144 trials](data/muse-vllm.jsonl) · [counters](data/muse-counters.json) |
